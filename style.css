@@ -1,0 +1,126 @@
+/* ===== Warna (mode terang) ===== */
+:root {
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --muted: #666666;
+  --border: #dddddd;
+  --card: #f6f6f8;
+  --iterative: #2563eb;  /* warna garis iteratif */
+  --recursive: #dc2626;  /* warna garis rekursif */
+}
+
+/* ===== Warna (mode gelap, otomatis mengikuti perangkat) ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #16181d;
+    --text: #eeeeee;
+    --muted: #9aa3ad;
+    --border: #333333;
+    --card: #1f2229;
+    --iterative: #60a5fa;
+    --recursive: #f87171;
+  }
+}
+
+/* ===== Dasar halaman ===== */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+h2 { font-size: 1.05rem; margin: 0 0 10px; }
+
+.subtitle { color: var(--muted); margin: 0 0 18px; }
+
+/* ===== Kartu ===== */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+/* ===== Form ===== */
+.field-label {
+  display: block;
+  margin: 12px 0 4px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.options label { margin-right: 14px; }
+
+.inline-check { margin-left: 6px; }
+
+input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+button {
+  margin: 8px 8px 0 0;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--iterative);
+  border-color: var(--iterative);
+  color: #ffffff;
+}
+
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.hint {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ===== Tabel ===== */
+.scroll { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th, td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+th:first-child,
+td:first-child { text-align: left; }
+
+td.empty { text-align: left; color: var(--muted); }
+
+/* ===== Grafik ===== */
+#chart svg { display: block; width: 100%; height: auto; }
+#chart text { fill: var(--text); font-size: 11px; }
+#chart .grid { stroke: var(--border); }
