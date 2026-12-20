@@ -9,7 +9,6 @@
 <body>
   <main>
 
-    <!-- Judul -->
     <h1>Menara Hanoi: Iteratif vs Rekursif</h1>
     <p class="subtitle">
       Perbandingan running time, kompleksitas O(2<sup>n</sup>).
@@ -17,43 +16,33 @@
       pada data Students Performance in Exams.
     </p>
 
-    <!-- Bagian 1: Pengaturan -->
     <section class="card">
       <h2>Pengaturan</h2>
 
-      <!-- Pilihan algoritma -->
       <div class="options">
         <label><input type="radio" name="mode" value="both" checked> Keduanya</label>
         <label><input type="radio" name="mode" value="iterative"> Iteratif</label>
         <label><input type="radio" name="mode" value="recursive"> Rekursif</label>
       </div>
 
-      <!-- Input ukuran n -->
       <label for="sizes-input" class="field-label">
         Ukuran input n (jumlah cakram, pisahkan dengan koma, maks. 25)
       </label>
-      <input type="text" id="sizes-input" value="1,5,10,15,18,20,22">
+      <input type="text" id="sizes-input" value="1,5,6,10,15,18,20,22">
 
-      <!-- Tombol preset -->
       <div>
+        <button type="button" id="preset-report">Preset: sesuai laporan</button>
         <button type="button" id="preset-education">Preset: 6 tingkat pendidikan</button>
-        <button type="button" id="preset-large">Preset: skala besar</button>
       </div>
       <p class="hint">
         Data Kaggle memuat 6 kategori tingkat pendidikan orang tua,
-        sehingga n = 6 dipakai sebagai contoh. Mohon cek ulang
-        kategori pada dataset Anda.
+        sehingga n = 6 dipakai sebagai preset pendidikan.
       </p>
 
-      <!-- Tombol jalankan -->
       <button type="button" id="run-button" class="primary">Jalankan</button>
-      <label class="inline-check">
-        <input type="checkbox" id="log-scale" checked> Skala log pada grafik
-      </label>
       <p class="hint" id="status"></p>
     </section>
 
-    <!-- Bagian 2: Tabel hasil -->
     <section class="card">
       <h2>Tabel hasil</h2>
       <div class="scroll">
@@ -73,10 +62,12 @@
       </div>
     </section>
 
-    <!-- Bagian 3: Grafik -->
     <section class="card">
       <h2>Grafik running time</h2>
-      <div id="chart"></div>
+      <h3>Skala linear</h3>
+      <div id="chart-linear"></div>
+      <h3>Skala logaritmik</h3>
+      <div id="chart-log"></div>
     </section>
 
   </main>

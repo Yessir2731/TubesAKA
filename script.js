@@ -1,33 +1,20 @@
-/* =====================================================
-   Menara Hanoi: perbandingan algoritma iteratif vs rekursif
-   Bagian file ini:
-   1. Konstanta & elemen HTML
-   2. Algoritma Menara Hanoi (iteratif & rekursif)
-   3. Pengukuran waktu
-   4. Menampilkan tabel
-   5. Menggambar grafik
-   6. Tombol & alur utama
-   ===================================================== */
+const MAX_N = 25;
+const TARGET_MOVES = 200000;
+const EDUCATION_N = 6;
+
+const PRESET_REPORT = "1,5,6,10,15,18,20,22";
+const PRESET_EDUCATION = "1,2,3,4,5,6";
+
+const sizesInput = document.getElementById("sizes-input");
+const runButton = document.getElementById("run-button");
+const statusText = document.getElementById("status");
+const resultBody = document.getElementById("result-body");
+const chartLinear = document.getElementById("chart-linear");
+const chartLog = document.getElementById("chart-log");
+
+let results = [];
 
 
-/* ---------- 1. Konstanta & elemen HTML ---------- */
-
-const MAX_N = 25;              // batas n supaya browser tidak hang
-const TARGET_MOVES = 200000;   // total langkah per pengukuran (untuk n kecil diulang)
-
-const sizesInput  = document.getElementById("sizes-input");
-const runButton   = document.getElementById("run-button");
-const logCheckbox = document.getElementById("log-scale");
-const statusText  = document.getElementById("status");
-const resultBody  = document.getElementById("result-body");
-const chartBox    = document.getElementById("chart");
-
-let results = [];  // isi: { n, iterative, recursive } (waktu dalam ms, null jika tidak dijalankan)
-
-
-/* ---------- 2. Algoritma Menara Hanoi ---------- */
-
-// Membuat 3 tiang. Tiang 0 berisi n cakram (n paling bawah, 1 paling atas).
 function createPegs(n) {
   const pegs = [[], [], []];
   for (let disk = n; disk >= 1; disk--) {
@@ -36,52 +23,49 @@ function createPegs(n) {
   return pegs;
 }
 
-// Memindahkan satu cakram dari tiang "from" ke tiang "to".
 function moveDisk(pegs, from, to) {
   pegs[to].push(pegs[from].pop());
 }
 
-// --- Versi REKURSIF ---
-// Pindahkan n cakram: (n-1) ke tiang bantu, 1 ke tujuan, lalu (n-1) ke tujuan.
 function hanoiRecursive(n) {
   const pegs = createPegs(n);
   let moves = 0;
 
   function solve(count, from, to, helper) {
-    if (count === 0) return;               // basis rekursi
-    solve(count - 1, from, helper, to);    // 1) (n-1) cakram ke tiang bantu
-    moveDisk(pegs, from, to);              // 2) cakram terbesar ke tujuan
+    if (count === 0) return;
+    solve(count - 1, from, helper, to);
+    moveDisk(pegs, from, to);
     moves++;
-    solve(count - 1, helper, to, from);    // 3) (n-1) cakram ke tujuan
+    solve(count - 1, helper, to, from);
   }
 
   solve(n, 0, 2, 1);
   return moves;
 }
 
-// --- Versi ITERATIF ---
-// Aturan siklik: untuk langkah ke-i, lihat sisa i mod 3:
-//   1 -> pindah antara tiang asal dan tiang tujuan
-//   2 -> pindah antara tiang asal dan tiang bantu
-//   0 -> pindah antara tiang bantu dan tiang tujuan
-// Jika n genap, peran tiang tujuan dan tiang bantu ditukar.
-// "Pindah antara dua tiang" = cakram yang lebih kecil selalu pindah ke tiang lain.
 function hanoiIterative(n) {
   const pegs = createPegs(n);
   const totalMoves = 2 ** n - 1;
   let moves = 0;
 
   const source = 0;
-  const target = (n % 2 === 0) ? 1 : 2;
-  const helper = (n % 2 === 0) ? 2 : 1;
+  const target = n % 2 === 0 ? 1 : 2;
+  const helper = n % 2 === 0 ? 2 : 1;
 
   for (let step = 1; step <= totalMoves; step++) {
-    let pegA, pegB;
     const rule = step % 3;
+    let pegA, pegB;
 
-    if (rule === 1)      { pegA = source; pegB = target; }
-    else if (rule === 2) { pegA = source; pegB = helper; }
-    else                 { pegA = helper; pegB = target; }
+    if (rule === 1) {
+      pegA = source;
+      pegB = target;
+    } else if (rule === 2) {
+      pegA = source;
+      pegB = helper;
+    } else {
+      pegA = helper;
+      pegB = target;
+    }
 
     moveSmallerDisk(pegs, pegA, pegB);
     moves++;
@@ -89,27 +73,21 @@ function hanoiIterative(n) {
   return moves;
 }
 
-// Memindahkan cakram yang lebih kecil di antara dua tiang (selalu legal).
 function moveSmallerDisk(pegs, pegA, pegB) {
-  const topA = pegs[pegA][pegs[pegA].length - 1];  // undefined jika tiang kosong
+  const topA = pegs[pegA][pegs[pegA].length - 1];
   const topB = pegs[pegB][pegs[pegB].length - 1];
-
-  const aIsSmaller = (topA !== undefined) && (topB === undefined || topA < topB);
+  const aIsSmaller = topA !== undefined && (topB === undefined || topA < topB);
 
   if (aIsSmaller) moveDisk(pegs, pegA, pegB);
-  else            moveDisk(pegs, pegB, pegA);
+  else moveDisk(pegs, pegB, pegA);
 }
 
 
-/* ---------- 3. Pengukuran waktu ---------- */
-
-// Mengukur rata-rata waktu (ms) satu kali eksekusi algoritma.
-// Untuk n kecil, algoritma diulang beberapa kali agar waktunya terukur.
 function measureTime(algorithm, n) {
   const moves = 2 ** n - 1;
   const repeats = Math.max(1, Math.floor(TARGET_MOVES / moves));
 
-  if (moves < 1e6) algorithm(n);   // pemanasan, tidak dihitung
+  if (moves < 1e6) algorithm(n);
 
   const start = performance.now();
   for (let i = 0; i < repeats; i++) {
@@ -121,18 +99,20 @@ function measureTime(algorithm, n) {
 }
 
 
-/* ---------- 4. Menampilkan tabel ---------- */
-
 function formatTime(ms) {
   if (ms === null) return "-";
-  if (ms < 0.01)   return ms.toExponential(2);
+  if (ms < 0.01) return ms.toExponential(2);
   return ms.toFixed(3);
+}
+
+function formatSize(n) {
+  return n === EDUCATION_N ? `${n} (Preset Pendidikan)` : `${n}`;
 }
 
 function renderTable() {
   resultBody.innerHTML = results.map(row => `
     <tr>
-      <td>${row.n}</td>
+      <td>${formatSize(row.n)}</td>
       <td>${(2 ** row.n - 1).toLocaleString("id-ID")}</td>
       <td>${formatTime(row.iterative)}</td>
       <td>${formatTime(row.recursive)}</td>
@@ -141,14 +121,13 @@ function renderTable() {
 }
 
 
-/* ---------- 5. Menggambar grafik (SVG) ---------- */
-
-function renderChart() {
-  const width = 640, height = 300;
+function renderChart(container, useLog) {
+  const width = 640;
+  const height = 300;
   const margin = { left: 56, right: 12, top: 14, bottom: 34 };
-  const useLog = logCheckbox.checked;
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
 
-  // Garis yang digambar (hanya yang punya data)
   const lines = [
     { key: "iterative", label: "Iteratif", color: "var(--iterative)" },
     { key: "recursive", label: "Rekursif", color: "var(--recursive)" },
@@ -156,12 +135,14 @@ function renderChart() {
 
   const allTimes = results
     .flatMap(row => lines.map(line => row[line.key]))
-    .filter(t => t !== null);
+    .filter(time => time !== null);
 
-  if (allTimes.length === 0) { chartBox.innerHTML = ""; return; }
+  if (allTimes.length === 0) {
+    container.innerHTML = "";
+    return;
+  }
 
-  // Mengubah waktu ke nilai sumbu Y (linear atau log10)
-  const scaleValue = t => useLog ? Math.log10(Math.max(t, 1e-4)) : t;
+  const scaleValue = time => (useLog ? Math.log10(Math.max(time, 1e-4)) : time);
 
   let yMin = useLog ? Math.floor(scaleValue(Math.min(...allTimes))) : 0;
   let yMax = scaleValue(Math.max(...allTimes));
@@ -172,21 +153,17 @@ function renderChart() {
   const nMin = Math.min(...sizes);
   const nMax = Math.max(...sizes);
 
-  // Posisi piksel
-  const plotWidth  = width - margin.left - margin.right;
-  const plotHeight = height - margin.top - margin.bottom;
-
   const xPos = n => nMax === nMin
     ? margin.left + plotWidth / 2
-    : margin.left + (n - nMin) / (nMax - nMin) * plotWidth;
+    : margin.left + ((n - nMin) / (nMax - nMin)) * plotWidth;
 
-  const yPos = t => margin.top + (1 - (scaleValue(t) - yMin) / (yMax - yMin)) * plotHeight;
+  const yPos = time =>
+    margin.top + (1 - (scaleValue(time) - yMin) / (yMax - yMin)) * plotHeight;
 
-  let svg = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik running time">`;
+  let svg = `<svg viewBox="0 0 ${width} ${height}" role="img">`;
 
-  // Garis bantu & label sumbu Y
   for (let i = 0; i <= 4; i++) {
-    const level = yMin + (yMax - yMin) * i / 4;
+    const level = yMin + ((yMax - yMin) * i) / 4;
     const y = margin.top + (1 - i / 4) * plotHeight;
     const value = useLog ? 10 ** level : level;
     const label = useLog
@@ -197,14 +174,12 @@ function renderChart() {
     svg += `<text x="${margin.left - 6}" y="${y + 4}" text-anchor="end">${label}</text>`;
   }
 
-  // Label sumbu X
   results.forEach(row => {
     svg += `<text x="${xPos(row.n)}" y="${height - 16}" text-anchor="middle">${row.n}</text>`;
   });
   svg += `<text x="${margin.left + plotWidth / 2}" y="${height - 3}" text-anchor="middle">n (jumlah cakram)</text>`;
   svg += `<text x="12" y="${height / 2}" transform="rotate(-90 12 ${height / 2})" text-anchor="middle">waktu (ms)</text>`;
 
-  // Garis data + titik + legenda
   lines.forEach((line, index) => {
     const points = results.filter(row => row[line.key] !== null);
     const pointList = points.map(row => `${xPos(row.n)},${yPos(row[line.key])}`).join(" ");
@@ -219,13 +194,15 @@ function renderChart() {
     svg += `<text x="${legendX + 14}" y="${margin.top + 11}">${line.label}</text>`;
   });
 
-  chartBox.innerHTML = svg + "</svg>";
+  container.innerHTML = svg + "</svg>";
+}
+
+function renderCharts() {
+  renderChart(chartLinear, false);
+  renderChart(chartLog, true);
 }
 
 
-/* ---------- 6. Tombol & alur utama ---------- */
-
-// Membaca input "1,5,10" menjadi daftar angka yang valid (1..MAX_N, tanpa duplikat, terurut).
 function readSizes() {
   const numbers = sizesInput.value
     .split(",")
@@ -239,7 +216,6 @@ function getSelectedMode() {
   return document.querySelector("input[name='mode']:checked").value;
 }
 
-// Memberi jeda agar tampilan sempat diperbarui di antara pengukuran.
 function pause() {
   return new Promise(resolve => setTimeout(resolve, 20));
 }
@@ -261,25 +237,25 @@ async function runExperiment() {
 
     results.push({
       n: n,
-      iterative: (mode !== "recursive") ? measureTime(hanoiIterative, n) : null,
-      recursive: (mode !== "iterative") ? measureTime(hanoiRecursive, n) : null,
+      iterative: mode !== "recursive" ? measureTime(hanoiIterative, n) : null,
+      recursive: mode !== "iterative" ? measureTime(hanoiRecursive, n) : null,
     });
 
     renderTable();
-    renderChart();
+    renderCharts();
   }
 
   statusText.textContent = "Selesai.";
   runButton.disabled = false;
 }
 
-// Menghubungkan tombol dengan fungsi
+
 runButton.addEventListener("click", runExperiment);
-logCheckbox.addEventListener("change", renderChart);
+
+document.getElementById("preset-report").addEventListener("click", () => {
+  sizesInput.value = PRESET_REPORT;
+});
 
 document.getElementById("preset-education").addEventListener("click", () => {
-  sizesInput.value = "1,2,3,4,5,6";
-});
-document.getElementById("preset-large").addEventListener("click", () => {
-  sizesInput.value = "1,5,10,15,18,20,22";
+  sizesInput.value = PRESET_EDUCATION;
 });

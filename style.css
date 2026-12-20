@@ -1,15 +1,13 @@
-/* ===== Warna (mode terang) ===== */
 :root {
   --bg: #ffffff;
   --text: #1a1a1a;
   --muted: #666666;
   --border: #dddddd;
   --card: #f6f6f8;
-  --iterative: #2563eb;  /* warna garis iteratif */
-  --recursive: #dc2626;  /* warna garis rekursif */
+  --iterative: #2563eb;
+  --recursive: #dc2626;
 }
 
-/* ===== Warna (mode gelap, otomatis mengikuti perangkat) ===== */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
@@ -23,7 +21,6 @@
   }
 }
 
-/* ===== Dasar halaman ===== */
 body {
   margin: 0;
   background: var(--bg);
@@ -39,10 +36,10 @@ main {
 
 h1 { font-size: 1.4rem; margin: 0 0 4px; }
 h2 { font-size: 1.05rem; margin: 0 0 10px; }
+h3 { font-size: 0.95rem; margin: 14px 0 6px; color: var(--muted); }
 
 .subtitle { color: var(--muted); margin: 0 0 18px; }
 
-/* ===== Kartu ===== */
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -51,7 +48,6 @@ h2 { font-size: 1.05rem; margin: 0 0 10px; }
   margin-bottom: 14px;
 }
 
-/* ===== Form ===== */
 .field-label {
   display: block;
   margin: 12px 0 4px;
@@ -60,8 +56,6 @@ h2 { font-size: 1.05rem; margin: 0 0 10px; }
 }
 
 .options label { margin-right: 14px; }
-
-.inline-check { margin-left: 6px; }
 
 input[type="text"] {
   width: 100%;
@@ -99,7 +93,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   color: var(--muted);
 }
 
-/* ===== Tabel ===== */
 .scroll { overflow-x: auto; }
 
 table {
@@ -120,7 +113,6 @@ td:first-child { text-align: left; }
 
 td.empty { text-align: left; color: var(--muted); }
 
-/* ===== Grafik ===== */
-#chart svg { display: block; width: 100%; height: auto; }
-#chart text { fill: var(--text); font-size: 11px; }
-#chart .grid { stroke: var(--border); }
+svg { display: block; width: 100%; height: auto; }
+svg text { fill: var(--text); font-size: 11px; }
+svg .grid { stroke: var(--border); }
